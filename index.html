@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fa">
+<title>电子刷题</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 首页 ============ -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <h1>电子刷题</h1>
+      <p>选一个科目，开始练习或模拟机考</p>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat"><b id="stat-done">0</b><span>已做题数</span></div>
+      <div class="stat"><b id="stat-total">0</b><span>题库总数</span></div>
+      <div class="stat"><b id="stat-rate">—</b><span>正确率</span></div>
+    </div>
+
+    <div id="resume-box"></div>
+
+    <div class="section-title"><h2>科目</h2></div>
+    <div id="subject-list"></div>
+
+    <div class="section-title" style="margin-top:34px"><h2>说明</h2></div>
+    <div class="card" style="color:var(--muted);font-size:13px;line-height:1.8">
+      练习模式答完立即对答案；模拟考试限时交卷后统一判分。<br>
+      进度与错题保存在本机浏览器里，刷新、关页面都不会丢。
+    </div>
+  </section>
+
+  <!-- ============ 答题 ============ -->
+  <section id="view-quiz" class="view hidden">
+    <div class="quiz-top">
+      <button class="icon-btn" data-act="exit-quiz" title="退出">‹</button>
+      <div class="quiz-title">
+        <b id="quiz-subject">—</b>
+        <span id="quiz-mode">练习模式</span>
+      </div>
+      <div id="timer" class="timer hidden">00:00</div>
+      <button class="icon-btn" data-act="sheet" title="答题卡">☰</button>
+    </div>
+
+    <div class="q-meta">
+      <span id="q-index">第 1 / 1 题</span>
+      <span><span id="q-type" class="tag">单选</span></span>
+    </div>
+
+    <div class="q-stem" id="q-stem"></div>
+    <div class="options" id="q-options"></div>
+    <div class="feedback hidden" id="q-feedback"></div>
+
+    <div class="quiz-actions">
+      <button class="btn plain" id="btn-prev" data-act="prev" style="flex:none;min-width:88px">上一题</button>
+      <button class="btn plain" data-act="flag" id="q-flag" style="flex:none;min-width:64px">☆</button>
+      <button class="btn primary" id="btn-next" data-act="next">下一题</button>
+    </div>
+  </section>
+
+  <!-- ============ 成绩 ============ -->
+  <section id="view-result" class="view hidden">
+    <div class="result-head">
+      <div class="score-ring" id="score-ring"><div id="score-num">0</div></div>
+      <h2 id="result-title">—</h2>
+      <p id="result-sub">—</p>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:15px">错题回顾 <span style="color:var(--bad)">(<span id="wrong-count">0</span>)</span></b>
+        <label style="color:var(--muted);font-size:13px">
+          <input type="checkbox" id="review-all"> 显示全部
+        </label>
+      </div>
+      <div id="review-list"></div>
+    </div>
+
+    <div class="btn-row" id="result-actions" style="margin-top:18px"></div>
+  </section>
+
+  <!-- ============ 错题本 ============ -->
+  <section id="view-wrongbook" class="view hidden">
+    <div class="quiz-top">
+      <button class="icon-btn" data-act="home">‹</button>
+      <div class="quiz-title"><b id="wrong-title">错题本</b><span id="wrong-sub"></span></div>
+    </div>
+    <div class="card" id="wrong-list"></div>
+    <div class="btn-row" id="wrong-actions" style="margin-top:16px"></div>
+  </section>
+
+</div>
+
+<!-- 答题卡 -->
+<div class="sheet-mask" id="sheet-mask" data-act="close-sheet"></div>
+<div class="sheet" id="sheet">
+  <h3 id="sheet-title">答题卡</h3>
+  <div class="hint">点题号跳转；右上角圆点表示已标记</div>
+  <div class="grid" id="sheet-grid"></div>
+  <div class="legend">
+    <span><i style="background:#e8f0ff"></i>已作答</span>
+    <span><i style="background:#e9a23b"></i>已标记</span>
+    <span><i style="background:#f1f4f9"></i>未作答</span>
+  </div>
+  <div class="btn-row" style="margin-top:16px">
+    <button class="btn plain" data-act="close-sheet">收起</button>
+  </div>
+</div>
+
+<!-- 考试设置 -->
+<div class="sheet-mask" id="exam-mask" data-act="close-exam"></div>
+<div class="sheet" id="exam-setup">
+  <h3>模拟考试</h3>
+  <div class="hint">随机抽题，限时作答，交卷后统一判分</div>
+  <div class="chips" id="exam-counts">
+    <button class="chip" data-count="20">20 题</button>
+    <button class="chip on" data-count="50">50 题</button>
+    <button class="chip" data-count="100">100 题</button>
+    <button class="chip" data-count="0">全部</button>
+  </div>
+  <div id="exam-info" style="color:var(--muted);font-size:13px;margin-bottom:16px"></div>
+  <div class="btn-row">
+    <button class="btn plain" data-act="close-exam">取消</button>
+    <button class="btn primary" data-act="start-exam">开始考试</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
